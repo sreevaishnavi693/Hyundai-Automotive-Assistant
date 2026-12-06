@@ -45,16 +45,39 @@ def make_chunks(pages):
         item["embedding"] = json.dumps(vector.astype(float).tolist())
     return result
 
+def _lexical_score(question: str, text: str) -> float:
+    tokens = lambda value: set(re.findall(r"[a-z0-9]+", value.lower()))
+    query_tokens = tokens(question)
+    if not query_tokens:
+        return 0.0
+    passage_tokens = tokens(text)
+    return len(query_tokens & passage_tokens) / len(query_tokens)
+
+@lru_cache(maxsize=1)
+def _shared_vectors():
+    from .knowledge_base import KNOWLEDGE
+    return embedder().encode([item["content"] for item in KNOWLEDGE], normalize_embeddings=True)
+
 def retrieve(db, user_id: int, question: str, top_k=8):
     from .models import Chunk, Document
-    q = embedder().encode([question], normalize_embeddings=True)[0]
-    scored = []
-
-    # Shared Hyundai reference passages are available to every authenticated user.
     from .knowledge_base import KNOWLEDGE, SOURCE_TITLE, SOURCE_URL
-    vectors = embedder().encode([item["content"] for item in KNOWLEDGE], normalize_embeddings=True)
-    for item, vector in zip(KNOWLEDGE, vectors):
-        score = float(np.dot(q, vector))
+    scored = []
+    query_vector = None
+    shared_vectors = None
+    try:
+        query_vector = embedder().encode([question], normalize_embeddings=True)[0]
+        shared_vectors = _shared_vectors()
+    except Exception:
+        # Keep the official reference usable if the embedding model cannot be downloaded.
+        query_vector = None
+        shared_vectors = None
+
+    for index, item in enumerate(KNOWLEDGE):
+        score = (
+            float(np.dot(query_vector, shared_vectors[index]))
+            if query_vector is not None and shared_vectors is not None
+            else _lexical_score(question, item["content"])
+        )
         scored.append({
             "score": score, "text": item["content"], "page": None,
             "filename": SOURCE_TITLE, "model": item["model"], "document_id": None,
@@ -66,15 +89,19 @@ def retrieve(db, user_id: int, question: str, top_k=8):
         Chunk.user_id == user_id, Document.status == "ready"
     ).all()
     for chunk, doc in rows:
-        vec = np.asarray(json.loads(chunk.embedding), dtype=np.float32)
-        score = float(np.dot(q, vec))
+        if query_vector is not None:
+            vec = np.asarray(json.loads(chunk.embedding), dtype=np.float32)
+            score = float(np.dot(query_vector, vec))
+        else:
+            score = _lexical_score(question, chunk.content)
         scored.append({
             "score": score, "text": chunk.content, "page": chunk.page,
             "filename": doc.filename, "model": doc.vehicle_model, "document_id": doc.id,
             "source_type": "private_upload", "source_url": None,
         })
     scored.sort(key=lambda item: item["score"], reverse=True)
-    return [item for item in scored[:top_k] if item["score"] > 0.20]
+    minimum_score = 0.20 if query_vector is not None else 0.08
+    return [item for item in scored[:top_k] if item["score"] > minimum_score]
 
 def answer_question(question: str, sources: list):
     if not sources:
