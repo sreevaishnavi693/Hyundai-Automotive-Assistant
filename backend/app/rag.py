@@ -45,21 +45,36 @@ def make_chunks(pages):
         item["embedding"] = json.dumps(vector.astype(float).tolist())
     return result
 
-def retrieve(db, user_id: int, question: str, top_k=6):
+def retrieve(db, user_id: int, question: str, top_k=8):
     from .models import Chunk, Document
+    q = embedder().encode([question], normalize_embeddings=True)[0]
+    scored = []
+
+    # Shared Hyundai reference passages are available to every authenticated user.
+    from .knowledge_base import KNOWLEDGE, SOURCE_TITLE, SOURCE_URL
+    vectors = embedder().encode([item["content"] for item in KNOWLEDGE], normalize_embeddings=True)
+    for item, vector in zip(KNOWLEDGE, vectors):
+        score = float(np.dot(q, vector))
+        scored.append({
+            "score": score, "text": item["content"], "page": None,
+            "filename": SOURCE_TITLE, "model": item["model"], "document_id": None,
+            "source_type": "official_shared", "source_url": SOURCE_URL,
+        })
+
+    # Private uploads remain scoped to the signed-in account.
     rows = db.query(Chunk, Document).join(Document, Chunk.document_id == Document.id).filter(
         Chunk.user_id == user_id, Document.status == "ready"
     ).all()
-    if not rows: return []
-    q = embedder().encode([question], normalize_embeddings=True)[0]
-    scored = []
     for chunk, doc in rows:
         vec = np.asarray(json.loads(chunk.embedding), dtype=np.float32)
         score = float(np.dot(q, vec))
-        scored.append((score, chunk, doc))
-    scored.sort(key=lambda x: x[0], reverse=True)
-    return [{"score": s, "text": c.content, "page": c.page, "filename": d.filename,
-             "model": d.vehicle_model, "document_id": d.id} for s, c, d in scored[:top_k] if s > 0.18]
+        scored.append({
+            "score": score, "text": chunk.content, "page": chunk.page,
+            "filename": doc.filename, "model": doc.vehicle_model, "document_id": doc.id,
+            "source_type": "private_upload", "source_url": None,
+        })
+    scored.sort(key=lambda item: item["score"], reverse=True)
+    return [item for item in scored[:top_k] if item["score"] > 0.20]
 
 def answer_question(question: str, sources: list):
     if not sources:
