@@ -6,7 +6,7 @@ An independent, AI-powered Hyundai brochure assistant built with **React, FastAP
   <strong>React + Vite</strong> · <strong>FastAPI</strong> · <strong>SQLAlchemy</strong> · <strong>Sentence Transformers</strong> · <strong>OpenAI (optional)</strong>
 </p>
 
-> **Project status:** Source code and deployment configuration are in this public repository. The latest recorded GitHub Actions build/syntax checks passed before the most recent security/documentation commits. A live hosted deployment and full end-to-end production test have not yet been completed.
+> **Project status:** The React frontend, FastAPI backend and PostgreSQL database are deployed on Railway production. Both application services are online and their latest deployments passed Railway health checks. Production smoke requests for registration, document listing and chat returned successful responses during deployment verification; the newest backend build also passed its health check.
 
 ## What it does
 
@@ -107,7 +107,7 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 
 | Method | Endpoint | Purpose | Authentication |
 |---|---|---|---|
-| GET | `/api/health` | Health check | No |
+| GET | `/api/health` | Health check | No |\n| GET | `/api/knowledge` | Shared Hyundai reference metadata | No |
 | POST | `/api/auth/register` | Create account | No |
 | POST | `/api/auth/login` | Sign in | No |
 | GET | `/api/documents` | List the signed-in user's PDFs | Yes |
@@ -132,12 +132,12 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 - The embedding model is downloaded on first use and requires adequate memory.
 - The default local database is SQLite; hosted use should use a persistent PostgreSQL service.
 - The Render free database/service settings are demo-oriented and may be temporary or sleep when idle.
-- Production launch still needs hosted deployment, persistent file storage, backups, rate limiting, monitoring and full end-to-end testing.
+- Uploaded original PDFs are currently written to the backend container's configured upload directory; because no persistent volume/object storage is attached, original files may be lost on redeploy. Extracted text chunks and metadata remain in PostgreSQL.\n- Add persistent file storage, database backups, rate limiting, monitoring and automated regression tests before treating the service as production-hardened.
 - Future improvements: expand the shared reference across Hyundai models and model years, OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and persistent object storage.
 
 ## Deployment
 
-Deployment instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The repository includes `render.yaml` and `frontend/vercel.json`, but these files do not themselves create hosted services. After deployment, configure the frontend API URL and backend CORS origin, then test registration, login, upload, indexing, chat and logout.
+The live application is deployed on Railway: [Open Hyundai Automotive Assistant](https://hyundai-frontend-production-85875428.up.railway.app). The backend API is at `https://hyundai-backend-production-0177abc5.up.railway.app`; its health route is `/api/health`. Railway production uses the `hyundai-frontend`, `hyundai-backend` and `Postgres` services. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the deployed architecture and operational notes.
 
 ## Academic / product note
 
