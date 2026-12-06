@@ -35,7 +35,7 @@ PyMuPDF extracts selectable text page by page. Text is divided into chunks (appr
 The Sentence Transformers model `sentence-transformers/all-MiniLM-L6-v2` converts each chunk into a numerical vector. The vectors are stored with their text and metadata.
 
 ### E. Retrieval
-The user's question is embedded using the same model. The backend calculates cosine similarity against that user's indexed chunks, sorts the results and selects the most relevant passages.
+The user's question is embedded using the same model. The backend searches the shared ALCAZAR reference and only the signed-in user's indexed chunks, ranks the results and selects the most relevant passages. If embedding-model loading fails, lexical-overlap retrieval keeps the shared and private text searchable.
 
 ### F. Answer generation
 If `OPENAI_API_KEY` is configured, the retrieved passages are sent to the configured OpenAI model with instructions to answer only from the supplied evidence. If no key is configured, the system returns relevant source passages as an extractive fallback.
