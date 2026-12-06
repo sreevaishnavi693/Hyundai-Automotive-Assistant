@@ -103,8 +103,8 @@ Use actual brochure PDFs and real outputs during the demonstration. Do not inven
 - The optional OpenAI mode requires a valid API key and network access.
 - The live frontend and backend are deployed on Railway; manual browser acceptance and a complete automated end-to-end regression suite are still outstanding.
 - The shared built-in Hyundai reference currently covers selected ALCAZAR details only.
-- Original uploaded PDFs are stored in the backend upload directory; persistent volume/object storage is not configured yet.
-- A production system should add persistent object storage, backups, rate limiting, monitoring, robust automated tests and operational security controls.
+- Original uploaded PDFs are stored on a 500 MB Railway persistent volume mounted at the backend upload directory. PostgreSQL stores extracted chunks and document metadata separately.
+- A production system should add regular database backups, rate limiting, monitoring, robust automated tests and operational security controls. The current 500 MB file volume may need expansion or migration to object storage.
 
 ## 10. Future scope
 
@@ -113,7 +113,7 @@ Use actual brochure PDFs and real outputs during the demonstration. Do not inven
 - Support filters for model, year, trim and document version.
 - Add comparison views with evidence for every compared field.
 - Add automated backend tests and end-to-end browser tests.
-- Add persistent object storage and document lifecycle management.
+- Add automated backups, document lifecycle management and larger object storage when upload volume requires it.
 - Add retrieval evaluation using a curated set of questions and expected source passages.
 
 ## 11. Common viva questions
