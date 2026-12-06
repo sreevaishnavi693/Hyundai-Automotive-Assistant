@@ -108,7 +108,8 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 
 | Method | Endpoint | Purpose | Authentication |
 |---|---|---|---|
-| GET | `/api/health` | Health check | No |\n| GET | `/api/knowledge` | Shared Hyundai reference metadata | No |
+| GET | `/api/health` | Health check | No |
+| GET | `/api/knowledge` | Shared Hyundai reference metadata | No |
 | POST | `/api/auth/register` | Create account | No |
 | POST | `/api/auth/login` | Sign in | No |
 | GET | `/api/documents` | List the signed-in user's PDFs | Yes |
@@ -124,7 +125,7 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 - `docs/ARCHITECTURE.md` — architecture flow
 - `docs/DEMO_SCRIPT.md` — short project demonstration script
 - `docs/PROJECT_REVIEW.md` — college review and viva preparation
-- `docs/DEPLOYMENT.md` — Render and Vercel deployment steps
+- `docs/DEPLOYMENT.md` — Railway deployment and operations
 - `START_ON_WINDOWS.bat` — Windows quick-start script
 
 ## Current limitations and next improvements
@@ -132,8 +133,9 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 - Scanned PDFs need OCR; current extraction reads selectable PDF text.
 - The embedding model is downloaded on first use and requires adequate memory.
 - The default local database is SQLite; hosted use should use a persistent PostgreSQL service.
-- The Render free database/service settings are demo-oriented and may be temporary or sleep when idle.
-- Uploaded original PDFs are currently written to the backend container's configured upload directory; because no persistent volume/object storage is attached, original files may be lost on redeploy. Extracted text chunks and metadata remain in PostgreSQL.\n- Add persistent file storage, database backups, rate limiting, monitoring and automated regression tests before treating the service as production-hardened.
+- Railway deployment health is monitored in the Railway project; configure database backups and monitoring before production use.
+- Uploaded original PDFs are currently written to the backend container's configured upload directory; because no persistent volume/object storage is attached, original files may be lost on redeploy. Extracted text chunks and metadata remain in PostgreSQL.
+- Add persistent file storage, database backups, rate limiting, monitoring and automated regression tests before treating the service as production-hardened.
 - Future improvements: expand the shared reference across Hyundai models and model years, OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and persistent object storage.
 
 ## Deployment
