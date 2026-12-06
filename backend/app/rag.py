@@ -78,11 +78,17 @@ def retrieve(db, user_id: int, question: str, top_k=8):
 
 def answer_question(question: str, sources: list):
     if not sources:
-        return "I can’t find supporting information in the uploaded Hyundai brochures. Please upload the relevant official brochure or ask about information covered by your existing documents."
-    context = "\n\n".join(
-        f"[Source {i+1}: {s['filename']}, {s['model']}, page {s['page']}]\n{s['text']}"
-        for i, s in enumerate(sources)
-    )
+        return "I could not find supporting information in Hyundai's shared reference or your private uploaded brochures. Try asking about the Alcazar, or upload the relevant official Hyundai brochure."
+
+    context_parts = []
+    for i, source in enumerate(sources):
+        if source.get("source_type") == "official_shared":
+            citation = f"{source['filename']}, official Hyundai shared reference ({source.get('source_url', '')})"
+        else:
+            citation = f"{source['filename']}, page {source['page']}"
+        context_parts.append(f"[Source {i + 1}: {citation}]\n{source['text']}")
+    context = "\n\n".join(context_parts)
+
     api_key = os.getenv("OPENAI_API_KEY")
     if api_key:
         client = OpenAI(api_key=api_key)
@@ -91,19 +97,26 @@ def answer_question(question: str, sources: list):
             temperature=0.1,
             messages=[
                 {"role": "system", "content": (
-                    "You are a careful Hyundai automotive consultant. Answer ONLY from the supplied brochure excerpts. "
-                    "Never infer or invent specifications, prices, features, variant availability, or safety ratings. "
-                    "If evidence is absent or conflicting, say the brochures do not establish it. "
-                    "For comparisons, use a Markdown table and mark unsupported cells 'Not stated in uploaded brochures'. "
-                    "Explain practical trade-offs. Cite every factual group as [filename, p. X]."
+                    "You are a careful Hyundai automotive consultant. Answer ONLY from the supplied official Hyundai "
+                    "reference and brochure excerpts. Never infer or invent specifications, prices, features, variant "
+                    "availability, or safety ratings. If evidence is absent or conflicting, say the sources do not "
+                    "establish it. For comparisons, use a Markdown table and mark unsupported cells 'Not stated in "
+                    "the available sources'. Explain practical trade-offs. Cite factual claims using the supplied "
+                    "source title and page when available; for shared official sources, name the official Hyundai source."
                 )},
-                {"role": "user", "content": f"Question: {question}\n\nBrochure excerpts:\n{context}"}
+                {"role": "user", "content": f"Question: {question}\n\nSource excerpts:\n{context}"}
             ]
         )
-        return response.choices[0].message.content or "The brochures did not provide a usable answer."
-    bullets = "\n\n".join(
-        f"- **{s['model']}** — {s['text']}  \n  *Source: {s['filename']}, page {s['page']}*"
-        for s in sources[:4]
+        return response.choices[0].message.content or "The available Hyundai sources did not provide a usable answer."
+
+    bullets = []
+    for source in sources[:6]:
+        if source.get("source_type") == "official_shared":
+            reference = f"[Hyundai India official brochure]({source.get('source_url', '')})"
+        else:
+            reference = f"{source['filename']}, page {source['page']}"
+        bullets.append(f"- **{source['model']}** — {source['text']}  \n  *Source: {reference}*")
+    return (
+        "I found these relevant Hyundai source passages. This answer uses the source text directly; "
+        "it does not infer details beyond the published information.\n\n" + "\n\n".join(bullets)
     )
-    return ("I found these relevant brochure passages. Add an OpenAI API key to enable synthesized "
-            "consultant-style answers; this fallback intentionally does not infer beyond the text.\n\n" + bullets)
