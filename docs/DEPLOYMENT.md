@@ -43,7 +43,7 @@ Do not paste secrets into chat or commit them to GitHub. Change secrets through 
 
 ## Storage and reliability notes
 
-PostgreSQL stores users, document metadata and extracted text chunks. The original uploaded PDF is written to `UPLOAD_DIR`. The current Railway backend has no attached persistent volume or object-storage bucket, so original PDFs may be lost when the container is replaced. Add a Railway volume or S3-compatible object storage and point `UPLOAD_DIR` at it before relying on original-file retention. Do not assume extracted chunks are a recoverable copy of the original PDF.
+PostgreSQL stores users, document metadata and extracted text chunks. The original uploaded PDF is written to `UPLOAD_DIR`, which is backed by the `hyundai-upload-storage` Railway persistent volume (500 MB) mounted at `/tmp/hyundai-uploads` in the production backend. The volume survives backend container replacement. Monitor capacity and migrate to object storage if the brochure library outgrows 500 MB. Configure regular PostgreSQL backups separately; the file volume does not back up the database.
 
 Configure regular PostgreSQL backups before production use. Add rate limiting, monitoring, automated API tests and browser-based end-to-end tests before inviting broad external use.
 
