@@ -37,8 +37,8 @@ The Sentence Transformers model `sentence-transformers/all-MiniLM-L6-v2` convert
 ### E. Retrieval
 The user's question is embedded using the same model. The backend searches the shared ALCAZAR reference and only the signed-in user's indexed chunks, ranks the results and selects the most relevant passages. If embedding-model loading fails, lexical-overlap retrieval keeps the shared and private text searchable.
 
-### F. Answer generation
-If `OPENAI_API_KEY` is configured, the retrieved passages are sent to the configured OpenAI model with instructions to answer only from the supplied evidence. If no key is configured, the system returns relevant source passages as an extractive fallback.
+### F. Evidence presentation
+The application returns the most relevant retrieved brochure passages directly, with source titles, URLs or page numbers. It does not call an external chat-generation service or invent details that are absent from the retrieved text.
 
 ### G. Database
 SQLAlchemy models store users, documents and chunks. SQLite is the local default; a PostgreSQL connection can be supplied through `DATABASE_URL`.
@@ -91,7 +91,7 @@ Interactive API documentation is available at `/docs` while the backend is runni
 5. Ask a question whose answer is explicitly present in the brochure.
 6. Show the answer and its filename/page source.
 7. Ask a question not covered by the brochure and show that the system reports insufficient supporting information.
-8. If the OpenAI key is configured, demonstrate the generated answer; otherwise explain the extractive fallback.
+8. Show the retrieved source passages and explain that the application presents brochure evidence directly.
 
 Use actual brochure PDFs and real outputs during the demonstration. Do not invent vehicle specifications or claim that untested flows have passed.
 
@@ -100,7 +100,6 @@ Use actual brochure PDFs and real outputs during the demonstration. Do not inven
 - Scanned/image-only PDF pages are not OCR-processed.
 - First-time embedding use downloads the model and may take time or require more memory.
 - The current implementation uses a simple cosine-similarity retrieval pipeline.
-- The optional OpenAI mode requires a valid API key and network access.
 - The live frontend and backend are deployed on Railway; manual browser acceptance and a complete automated end-to-end regression suite are still outstanding.
 - The shared built-in Hyundai reference currently covers selected ALCAZAR details only.
 - Original uploaded PDFs are stored on a 500 MB Railway persistent volume mounted at the backend upload directory. PostgreSQL stores extracted chunks and document metadata separately.
@@ -142,12 +141,12 @@ FastAPI provides the backend HTTP endpoints for authentication, document managem
 **Q8. How are user documents separated?**  
 The authenticated user ID is applied when listing documents and retrieving private chunks. Shared Hyundai reference passages are common to all users and do not expose another user's documents.
 
-**Q9. What is the fallback if the OpenAI API key is missing?**  
-The application returns relevant retrieved passages directly instead of generating a synthesized response.
+**Q9. How does the application produce an answer?**  
+It returns the most relevant retrieved brochure passages directly and includes their source references.
 
 **Q10. What are the current limitations?**  
 OCR for scanned PDFs is not implemented, the embedding model must be downloaded on first use, and production deployment/operations still need completion.
 
 ## 12. Closing statement
 
-The project demonstrates how PDF processing, semantic retrieval, authentication and optional language-model generation can be combined to create a source-grounded automotive information assistant. Its key design principle is to show supporting brochure evidence and avoid inventing vehicle facts.
+The project demonstrates how PDF processing, semantic retrieval, authentication and evidence-based document retrieval can be combined to create a source-grounded automotive information assistant. Its key design principle is to show supporting brochure evidence and avoid inventing vehicle facts.
