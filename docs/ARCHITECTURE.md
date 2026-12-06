@@ -4,7 +4,8 @@
 flowchart LR
   U[Authenticated user] --> FE[React frontend]
   FE -->|JWT| API[FastAPI]
-  API --> DB[(PostgreSQL in Railway / SQLite locally)]\n  SH[Shared Hyundai ALCAZAR reference] --> RET
+  API --> DB[(PostgreSQL in Railway / SQLite locally)]
+  SH[Shared Hyundai ALCAZAR reference] --> RET
   API --> PDF[PDF text extraction]
   PDF --> CH[Chunking + metadata]
   CH --> EMB[Sentence Transformer embeddings]
