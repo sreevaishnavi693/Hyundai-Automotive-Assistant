@@ -1,35 +1,80 @@
 # Deployment
 
-The repository is configured for a Vercel frontend and Render API/database.
+## Live Railway deployment
 
-## 1. Deploy the backend on Render
+The application is deployed from the public GitHub repository `sreevaishnavi693/Hyundai-Automotive-Assistant` on the Railway **production** environment.
 
-1. Open https://render.com and sign in.
-2. Choose **New → Blueprint** and select this GitHub repository.
-3. Render reads the root `render.yaml` and creates the API service and PostgreSQL database.
-4. In the API service environment, set `CORS_ORIGINS` to the exact Vercel site origin after the frontend is deployed (for example, `https://your-project.vercel.app`; no trailing slash).
-5. Set `OPENAI_API_KEY` only if AI-generated synthesis is wanted. The API can run without it, using its extractive brochure-passage fallback.
-6. Wait for the API deploy to finish, then verify `https://YOUR-API.onrender.com/api/health` returns JSON with status `ok`.
+| Component | Railway service | Public URL |
+|---|---|---|
+| React + Vite frontend | `hyundai-frontend` | https://hyundai-frontend-production-85875428.up.railway.app |
+| FastAPI backend | `hyundai-backend` | https://hyundai-backend-production-0177abc5.up.railway.app |
+| PostgreSQL | `Postgres` | Private Railway connection |
 
-The Render free PostgreSQL database is temporary and may expire under Render's free-tier policy. The free web service can sleep when idle. This configuration is suitable for a demonstration, not a dependable production service. Upgrade to a paid database/service and configure backups before real users depend on it. Uploaded PDFs are processed into database chunks; the temporary upload file is not required for later retrieval.
+The frontend is served by Vite Preview on port 8080. The backend runs Uvicorn on Railway's `$PORT` and exposes `/api/health`. The frontend uses `VITE_API_URL` to reach the backend, and the backend's `CORS_ORIGINS` is restricted to the deployed frontend origin.
 
-## 2. Deploy the frontend on Vercel
+## Verify the deployment
 
-1. Open https://vercel.com and choose **Add New → Project**.
-2. Import `sreevaishnavi693/Hyundai-Automotive-Assistant`.
-3. Set **Root Directory** to `frontend`.
-4. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
-5. Add environment variable `VITE_API_URL` with the full Render API origin, such as `https://YOUR-API.onrender.com` (no trailing slash).
-6. Deploy.
+1. Open the frontend URL above.
+2. Register a new account or sign in with an existing account.
+3. Open the brochure library. The shared Hyundai ALCAZAR reference should be shown separately from personal uploads.
+4. Ask **“What are the differences between Alcazar variants?”**. This built-in shared reference does not require a private brochure upload.
+5. Upload a text-based Hyundai PDF and confirm its status changes to ready.
+6. Ask a question covered by that PDF and inspect the returned source information.
+7. Sign out and sign back in to verify the account session flow.
 
-## 3. Finish the connection
+The latest frontend and backend deployments are marked successful in Railway, both app replicas are online, and Railway's backend health check returned HTTP 200. Earlier production smoke requests for account registration, private document listing and chat also returned successful HTTP responses. A manual browser acceptance pass should still be performed after any UI changes.
 
-After Vercel gives the site URL, set Render's `CORS_ORIGINS` to that exact origin and redeploy the API. Then open the Vercel site and test registration, login, PDF upload, document indexing, chat answers and logout.
+## Railway environment variables
 
-## Important operating notes
+Backend:
+- `DATABASE_URL`: Railway PostgreSQL reference variable.
+- `JWT_SECRET`: long random signing secret; never commit it.
+- `CORS_ORIGINS`: exact frontend origin, without a trailing slash.
+- `UPLOAD_DIR`: directory used for original uploaded PDFs.
+- `MAX_UPLOAD_MB`: upload size limit (25 MB in the current deployment).
+- `PYTHON_VERSION`: pinned to Python 3.11.11.
+- `OPENAI_API_KEY`: optional. When absent, the app returns relevant source passages as an extractive fallback rather than synthesized prose.
+- `OPENAI_MODEL`: optional; defaults to `gpt-4o-mini`.
 
-- Upload official Hyundai PDF brochures in the app before asking vehicle-specific questions.
-- The backend downloads the sentence-transformers embedding model on first use; first PDF indexing can take time and requires sufficient memory.
-- Never commit real API keys, passwords, or JWT secrets. Render generates the JWT secret; enter any optional OpenAI key only in Render's private environment settings.
-- Free Render PostgreSQL instances are temporary; use a paid persistent database with backups for production.
-- This is an independent information assistant, not an official Hyundai service.
+Frontend:
+- `VITE_API_URL`: backend public origin, without a trailing slash.
+
+Do not paste secrets into chat or commit them to GitHub. Change secrets through Railway's private variable settings.
+
+## Storage and reliability notes
+
+PostgreSQL stores users, document metadata and extracted text chunks. The original uploaded PDF is written to `UPLOAD_DIR`. The current Railway backend has no attached persistent volume or object-storage bucket, so original PDFs may be lost when the container is replaced. Add a Railway volume or S3-compatible object storage and point `UPLOAD_DIR` at it before relying on original-file retention. Do not assume extracted chunks are a recoverable copy of the original PDF.
+
+Configure regular PostgreSQL backups before production use. Add rate limiting, monitoring, automated API tests and browser-based end-to-end tests before inviting broad external use.
+
+## Local development
+
+Backend:
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Local frontend: http://localhost:5173  
+Local API health: http://localhost:8000/api/health  
+Interactive API documentation: http://localhost:8000/docs
+
+## Important limitations
+
+- The built-in shared knowledge corpus currently covers selected Hyundai ALCAZAR brochure details, not every Hyundai model or every model year.
+- Scanned/image-only PDFs are not OCR-processed.
+- The embedding model is downloaded on first use and requires network access and sufficient memory.
+- Without an OpenAI API key, chat uses an extractive passage fallback.
+- This is an independent educational project, not an official Hyundai service.
