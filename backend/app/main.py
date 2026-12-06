@@ -10,6 +10,7 @@ from .database import Base, engine, get_db
 from .models import User, Document, Chunk
 from .auth import hash_password, verify_password, create_token, current_user
 from .rag import extract_pdf, make_chunks, retrieve, answer_question
+from .knowledge_base import KNOWLEDGE, SOURCE_TITLE, SOURCE_URL
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Hyundai Automotive Assistant API", version="1.0.0")
@@ -36,6 +37,11 @@ def model_from_name(filename: str):
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/api/knowledge")
+def shared_knowledge():
+    """Shared Hyundai reference corpus metadata for signed-in workspaces."""
+    return {"count": len(KNOWLEDGE), "sources": [{"title": SOURCE_TITLE, "url": SOURCE_URL, "vehicle_model": "Alcazar"}]}
 
 @app.post("/api/auth/register")
 def register(data: Credentials, db: Session = Depends(get_db)):
@@ -100,6 +106,6 @@ def chat(data: ChatRequest, user: User = Depends(current_user), db: Session = De
     sources = retrieve(db, user.id, data.question)
     response = answer_question(data.question, sources)
     return {"answer": response, "sources": [
-        {"filename": s["filename"], "vehicle_model": s["model"], "page": s["page"], "score": round(s["score"], 3)}
+        {"filename": s["filename"], "vehicle_model": s["model"], "page": s["page"], "score": round(s["score"], 3), "source_type": s.get("source_type", "private_upload"), "source_url": s.get("source_url") }
         for s in sources
     ]}
