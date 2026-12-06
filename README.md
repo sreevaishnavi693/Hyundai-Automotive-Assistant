@@ -11,7 +11,7 @@ An independent, AI-powered Hyundai brochure assistant built with **React, FastAP
 ## What it does
 
 - **Account access:** Email registration and login, bcrypt password hashing, signed JWT sessions.
-- **Brochure library:** Upload PDF brochures, see indexing status, and delete your own documents.
+- **Shared Hyundai knowledge:** A built-in, searchable reference for core ALCAZAR variants, powertrains, safety, seating and trim differences, sourced from Hyundai India's official brochure.\n- **Private brochure library:** Upload PDF brochures, see indexing status, and delete your own documents.
 - **PDF understanding:** Extract selectable text, split it into overlapping chunks, and retain page metadata.
 - **Semantic search:** Embed brochure passages with `all-MiniLM-L6-v2` and rank them by cosine similarity to a question.
 - **Grounded answers:** Use OpenAI generation when configured; otherwise return relevant brochure passages without inventing an answer.
@@ -97,7 +97,7 @@ The frontend uses `VITE_API_URL`; its local default is `http://localhost:8000`.
 5. Open **AI Consultant** and ask a question covered by the uploaded brochure.
 6. Check the returned source filename and page number.
 
-**Important:** No official Hyundai brochure data is bundled with this repository. Vehicle-specific answers require the relevant official brochures to be uploaded first. Scanned/image-only PDFs are not OCR-processed by the current implementation and may fail indexing.
+**Important:** The app includes a curated shared ALCAZAR reference based on Hyundai India's official brochure, so basic ALCAZAR questions can be answered even when a user's private library is empty. This is a text knowledge set, not the complete brochure PDF; check the linked official brochure for full feature tables, footnotes, current model-year details and dealer availability. For other Hyundai models or additional detail, upload the relevant official brochure. Scanned/image-only PDFs are not OCR-processed by the current implementation and may fail indexing.
 
 ## Optional AI-generated answers
 
@@ -133,7 +133,7 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 - The default local database is SQLite; hosted use should use a persistent PostgreSQL service.
 - The Render free database/service settings are demo-oriented and may be temporary or sleep when idle.
 - Production launch still needs hosted deployment, persistent file storage, backups, rate limiting, monitoring and full end-to-end testing.
-- Future improvements: OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and persistent object storage.
+- Future improvements: expand the shared reference across Hyundai models and model years, OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and persistent object storage.
 
 ## Deployment
 
