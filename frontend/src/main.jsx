@@ -26,7 +26,7 @@ function App(){
       localStorage.setItem('hyundai_token',data.access_token);localStorage.setItem('hyundai_email',data.email);setToken(data.access_token);setEmail(data.email);
     }catch(err){setError(err.message)}
   }
-  function logout(){localStorage.clear();setToken('');setEmail('');setMessages([]);setDocs([])}
+  function logout(){localStorage.removeItem('hyundai_token');localStorage.removeItem('hyundai_email');setToken('');setEmail('');setMessages([]);setDocs([])}
   async function loadDocs(){try{setDocs(await request('/api/documents'))}catch(e){setError(e.message)}}
   useEffect(()=>{if(token)loadDocs()},[token]);
   useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'})},[messages,busy]);
