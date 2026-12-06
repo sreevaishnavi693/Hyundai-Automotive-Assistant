@@ -33,8 +33,6 @@ Backend:
 - `UPLOAD_DIR`: directory used for original uploaded PDFs.
 - `MAX_UPLOAD_MB`: upload size limit (25 MB in the current deployment).
 - `PYTHON_VERSION`: pinned to Python 3.11.11.
-- `OPENAI_API_KEY`: optional. When absent, the app returns relevant source passages as an extractive fallback rather than synthesized prose.
-- `OPENAI_MODEL`: optional; defaults to `gpt-4o-mini`.
 
 Frontend:
 - `VITE_API_URL`: backend public origin, without a trailing slash.
@@ -76,5 +74,4 @@ Interactive API documentation: http://localhost:8000/docs
 - The built-in shared knowledge corpus currently covers selected Hyundai ALCAZAR brochure details, not every Hyundai model or every model year.
 - Scanned/image-only PDFs are not OCR-processed.
 - The embedding model is downloaded on first use and requires network access and sufficient memory.
-- Without an OpenAI API key, chat uses an extractive passage fallback.
 - This is an independent educational project, not an official Hyundai service.
