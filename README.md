@@ -134,9 +134,9 @@ Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MO
 - The embedding model is downloaded on first use and requires adequate memory.
 - The default local database is SQLite; hosted use should use a persistent PostgreSQL service.
 - Railway deployment health is monitored in the Railway project; configure database backups and monitoring before production use.
-- Uploaded original PDFs are currently written to the backend container's configured upload directory; because no persistent volume/object storage is attached, original files may be lost on redeploy. Extracted text chunks and metadata remain in PostgreSQL.
-- Add persistent file storage, database backups, rate limiting, monitoring and automated regression tests before treating the service as production-hardened.
-- Future improvements: expand the shared reference across Hyundai models and model years, OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and persistent object storage.
+- Uploaded original PDFs are stored on a 500 MB Railway persistent volume mounted at the backend upload directory; extracted text chunks and metadata remain in PostgreSQL.
+- Configure regular database backups, rate limiting, monitoring and automated regression tests before treating the service as production-hardened.
+- Future improvements: expand the shared reference across Hyundai models and model years, OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and larger object storage if the upload library outgrows the current persistent volume.
 
 ## Deployment
 
