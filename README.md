@@ -1,76 +1,144 @@
-# Hyundai Automotive Assistant — RAG starter
+# Hyundai Automotive Assistant
 
-A full-stack, authenticated Hyundai brochure assistant. Users register/sign in, upload PDF brochures, see processing status, and chat with answers grounded in retrieved brochure passages with page-level source references.
+An independent, AI-powered Hyundai brochure assistant built with **React, FastAPI, PDF processing and Retrieval-Augmented Generation (RAG)**. Users can create an account, upload official Hyundai PDF brochures, and ask questions grounded in those documents with page-level source references.
 
-## Stack
-- **Frontend:** React + Vite
-- **API:** FastAPI + SQLAlchemy
-- **Database:** SQLite by default (PostgreSQL-ready through `DATABASE_URL`)
-- **PDF extraction:** PyMuPDF
-- **Retrieval:** sentence-transformers embeddings + cosine similarity
-- **Answer generation:** OpenAI API when `OPENAI_API_KEY` is configured; otherwise a grounded extractive fallback
-- **Auth:** bcrypt password hashing + signed JWT bearer tokens
+<p align="center">
+  <strong>React + Vite</strong> · <strong>FastAPI</strong> · <strong>SQLAlchemy</strong> · <strong>Sentence Transformers</strong> · <strong>OpenAI (optional)</strong>
+</p>
 
-> This repository contains application source and setup instructions. It is not a deployed service. No Hyundai specifications are bundled or fabricated: upload official brochures before asking vehicle-specific questions.
+> **Project status:** Source code and deployment configuration are in this public repository. The latest recorded GitHub Actions build/syntax checks passed before the most recent security/documentation commits. A live hosted deployment and full end-to-end production test have not yet been completed.
 
-## Easiest start on Windows
+## What it does
 
-1. Install Python 3.11+ and Node.js 22+.
-2. Double-click `START_ON_WINDOWS.bat` in this project folder.
-3. Wait for first-time package installation. Two terminal windows will open; keep both open.
-4. Visit http://localhost:5173. API documentation: http://localhost:8000/docs.
+- **Account access:** Email registration and login, bcrypt password hashing, signed JWT sessions.
+- **Brochure library:** Upload PDF brochures, see indexing status, and delete your own documents.
+- **PDF understanding:** Extract selectable text, split it into overlapping chunks, and retain page metadata.
+- **Semantic search:** Embed brochure passages with `all-MiniLM-L6-v2` and rank them by cosine similarity to a question.
+- **Grounded answers:** Use OpenAI generation when configured; otherwise return relevant brochure passages without inventing an answer.
+- **Source traceability:** Return the brochure filename, vehicle label and page for retrieved passages.
+- **User separation:** Document and retrieval queries are scoped to the authenticated user.
 
-The first installation requires an internet connection. The first embedding request may also download a language model.
+## How it works
 
-## Manual setup
+```mermaid
+flowchart TD
+    A[User signs in] --> B[React frontend]
+    B -->|JWT authenticated request| C[FastAPI backend]
+    C --> D[Upload official PDF]
+    D --> E[PyMuPDF text extraction]
+    E --> F[Chunk text with page metadata]
+    F --> G[Sentence Transformer embeddings]
+    G --> H[(SQLite / PostgreSQL)]
+    B -->|Question| C
+    C --> I[Embed question]
+    I --> J[Cosine similarity retrieval]
+    H --> J
+    J --> K{OpenAI API key configured?}
+    K -->|Yes| L[Grounded answer generation]
+    K -->|No| M[Extractive passage fallback]
+    L --> N[Answer + source references]
+    M --> N
+    N --> B
+```
 
-### Backend
+See [the architecture notes](docs/ARCHITECTURE.md) for the system flow.
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 6, Lucide |
+| Backend API | Python 3.11+, FastAPI, Uvicorn |
+| Data layer | SQLAlchemy, SQLite by default, PostgreSQL via `DATABASE_URL` |
+| PDF processing | PyMuPDF |
+| Embeddings and retrieval | Sentence Transformers, NumPy, cosine similarity |
+| Optional answer generation | OpenAI API (default model: `gpt-4o-mini`) |
+| Authentication | bcrypt password hashing, JWT bearer tokens |
+| Hosting configuration | Render Blueprint + Vercel |
+
+## Run locally on Windows
+
+**Quick start:** install Python 3.11+ and Node.js 22+, then double-click `START_ON_WINDOWS.bat` in the repository folder. It creates the Python environment, installs dependencies, prepares the local environment file, and starts the API and website in separate terminal windows.
+
+- Website: http://localhost:5173
+- API health: http://localhost:8000/api/health
+- Interactive API documentation: http://localhost:8000/docs
+
+Keep both terminal windows open while using the app. The first installation and first embedding-model download can take several minutes and need an internet connection.
+
+### Manual setup
+
+**Backend terminal**
 ```bash
 cd backend
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-# Copy .env.example to .env, then configure values
+# Copy .env.example to .env and edit values if needed
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Frontend
-Open a second terminal:
+**Frontend terminal**
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173.
 
-## Use the assistant
-1. Create an account and sign in.
-2. Open **Brochure library** and upload official Hyundai PDF brochures.
-3. Wait for the document status to become **Indexed**.
-4. Ask questions in **AI Consultant**. Answers use retrieved brochure passages and show source filename/page references.
+The frontend uses `VITE_API_URL`; its local default is `http://localhost:8000`.
 
-Scanned/image-only PDFs need OCR before indexing; the current app reports an error when no selectable text is available.
+## First-time usage
 
-## Optional generated answers
-Set `OPENAI_API_KEY` in `backend/.env`. Optionally set `OPENAI_MODEL` (default `gpt-4o-mini`). Without a key, the app returns relevant retrieved passages rather than generating a synthetic answer.
+1. Open http://localhost:5173 and register a test account.
+2. Sign in and open **Brochure library**.
+3. Upload an official Hyundai PDF brochure with selectable text.
+4. Wait until its status is **ready**.
+5. Open **AI Consultant** and ask a question covered by the uploaded brochure.
+6. Check the returned source filename and page number.
 
-## Environment variables
-See `backend/.env.example` and `frontend/.env.example`. Change `JWT_SECRET` before deployment. For production, use PostgreSQL, HTTPS, private object storage, rate limiting, and a managed secrets store. Set CORS origins explicitly.
+**Important:** No official Hyundai brochure data is bundled with this repository. Vehicle-specific answers require the relevant official brochures to be uploaded first. Scanned/image-only PDFs are not OCR-processed by the current implementation and may fail indexing.
 
-## API overview
-- `GET /api/health`
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/documents`
-- `POST /api/documents` (multipart PDF upload)
-- `DELETE /api/documents/{document_id}`
-- `POST /api/chat`
+## Optional AI-generated answers
 
-All document and chat endpoints require a valid bearer token. Documents and chunks are scoped to the uploading user.
+Set `OPENAI_API_KEY` in `backend/.env` to enable synthesized answers. `OPENAI_MODEL` is optional and defaults to `gpt-4o-mini`. Without an API key, the application uses a passage-based fallback. Never commit API keys or real secrets.
+
+## API endpoints
+
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| GET | `/api/health` | Health check | No |
+| POST | `/api/auth/register` | Create account | No |
+| POST | `/api/auth/login` | Sign in | No |
+| GET | `/api/documents` | List the signed-in user's PDFs | Yes |
+| POST | `/api/documents` | Upload and index a PDF | Yes |
+| DELETE | `/api/documents/{document_id}` | Delete an owned PDF | Yes |
+| POST | `/api/chat` | Ask a brochure-grounded question | Yes |
+
+## Repository guide
+
+- `frontend/` — React application and Vite configuration
+- `backend/app/` — FastAPI routes, authentication, database models and RAG pipeline
+- `backend/requirements.txt` — Python dependencies
+- `docs/ARCHITECTURE.md` — architecture flow
+- `docs/DEMO_SCRIPT.md` — short project demonstration script
+- `docs/PROJECT_REVIEW.md` — college review and viva preparation
+- `docs/DEPLOYMENT.md` — Render and Vercel deployment steps
+- `START_ON_WINDOWS.bat` — Windows quick-start script
+
+## Current limitations and next improvements
+
+- Scanned PDFs need OCR; current extraction reads selectable PDF text.
+- The embedding model is downloaded on first use and requires adequate memory.
+- The default local database is SQLite; hosted use should use a persistent PostgreSQL service.
+- The Render free database/service settings are demo-oriented and may be temporary or sleep when idle.
+- Production launch still needs hosted deployment, persistent file storage, backups, rate limiting, monitoring and full end-to-end testing.
+- Future improvements: OCR, automated brochure metadata extraction, richer vehicle/variant filters, evaluation datasets, automated API tests, and persistent object storage.
 
 ## Deployment
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Before public launch, configure production secrets, database/storage, HTTPS, CORS, and operational protections. A demo walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md); architecture is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Important
-This is an independent project and is not an official Hyundai product or service. Use official source brochures for vehicle information. Do not commit `.env` files, uploaded customer documents, API keys, or other secrets.
+Deployment instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The repository includes `render.yaml` and `frontend/vercel.json`, but these files do not themselves create hosted services. After deployment, configure the frontend API URL and backend CORS origin, then test registration, login, upload, indexing, chat and logout.
+
+## Academic / product note
+
+This is an independent educational project and is **not affiliated with, endorsed by, or an official product of Hyundai Motor Company**. Use official brochures as the source of vehicle facts. Do not treat generated answers as a substitute for official dealer or manufacturer confirmation.
