@@ -2,7 +2,7 @@
 
 ## 1. Project summary
 
-The Hyundai Automotive Assistant is an independent, document-grounded question-answering application. A user uploads official Hyundai PDF brochures and asks questions in natural language. The application retrieves relevant passages from the user's own uploaded documents and returns the answer with source filename and page information.
+The Hyundai Automotive Assistant is an independent, document-grounded question-answering application. A user uploads official Hyundai PDF brochures and asks questions in natural language. The application searches a shared Hyundai ALCAZAR reference plus relevant passages from the signed-in user's private uploaded documents. It returns source information for both shared and private material.
 
 The project uses Retrieval-Augmented Generation (RAG). It does not rely on a fixed set of hard-coded vehicle specifications.
 
@@ -71,7 +71,7 @@ SQLAlchemy models store users, documents and chunks. SQLite is the local default
 
 | Endpoint | Function |
 |---|---|
-| `GET /api/health` | Check whether the API is responding |
+| `GET /api/health` | Check whether the API is responding |\n| `GET /api/knowledge` | Return shared Hyundai reference metadata |
 | `POST /api/auth/register` | Register a user |
 | `POST /api/auth/login` | Authenticate a user |
 | `GET /api/documents` | List the current user's documents |
@@ -100,7 +100,7 @@ Use actual brochure PDFs and real outputs during the demonstration. Do not inven
 - First-time embedding use downloads the model and may take time or require more memory.
 - The current implementation uses a simple cosine-similarity retrieval pipeline.
 - The optional OpenAI mode requires a valid API key and network access.
-- The repository has deployment configuration, but a live deployment and complete production test are separate steps.
+- The live frontend and backend are deployed on Railway; manual browser acceptance and a complete automated end-to-end regression suite are still outstanding.\n- The shared built-in Hyundai reference currently covers selected ALCAZAR details only.\n- Original uploaded PDFs are stored in the backend upload directory; persistent volume/object storage is not configured yet.
 - A production system should add persistent object storage, backups, rate limiting, monitoring, robust automated tests and operational security controls.
 
 ## 10. Future scope
