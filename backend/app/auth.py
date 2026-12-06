@@ -9,6 +9,8 @@ from .database import get_db
 from .models import User
 
 SECRET = os.getenv("JWT_SECRET", "development-only-change-this-secret")
+if os.getenv("RENDER") and SECRET == "development-only-change-this-secret":
+    raise RuntimeError("JWT_SECRET must be configured for deployed environments")
 ALGORITHM = "HS256"
 pwd = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer = HTTPBearer(auto_error=True)
