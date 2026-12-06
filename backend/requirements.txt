@@ -3,6 +3,8 @@ uvicorn[standard]==0.34.0
 sqlalchemy==2.0.38
 python-multipart==0.0.20
 PyMuPDF==1.25.3
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0+cpu
 sentence-transformers==3.4.1
 numpy==2.2.3
 python-jose[cryptography]==3.3.0
