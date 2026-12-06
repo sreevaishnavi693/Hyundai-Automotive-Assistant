@@ -2,7 +2,7 @@
 
 ## 1. Project summary
 
-The Hyundai Automotive Assistant is an independent, document-grounded question-answering application. A user asks questions against a shared Hyundai ALCAZAR reference and can add private official Hyundai PDF brochures. The application searches a shared Hyundai ALCAZAR reference plus relevant passages from the signed-in user's private uploaded documents. It returns source information for both shared and private material.
+The Hyundai Automotive Assistant is an independent, document-grounded question-answering application. A user asks questions against a shared Hyundai ALCAZAR reference and can add private official Hyundai PDF brochures. The application searches both sources and returns source information for shared and private material.
 
 The project uses Retrieval-Augmented Generation (RAG). The shared ALCAZAR passages are a curated reference corpus; other vehicle facts must come from a user's uploaded brochures.
 
