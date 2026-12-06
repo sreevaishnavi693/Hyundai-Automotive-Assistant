@@ -11,7 +11,8 @@ An independent, AI-powered Hyundai brochure assistant built with **React, FastAP
 ## What it does
 
 - **Account access:** Email registration and login, bcrypt password hashing, signed JWT sessions.
-- **Shared Hyundai knowledge:** A built-in, searchable reference for core ALCAZAR variants, powertrains, safety, seating and trim differences, sourced from Hyundai India's official brochure.\n- **Private brochure library:** Upload PDF brochures, see indexing status, and delete your own documents.
+- **Shared Hyundai knowledge:** A built-in, searchable reference for core ALCAZAR variants, powertrains, safety, seating and trim differences, sourced from Hyundai India's official brochure .
+- **Private brochure library:** Upload PDF brochures, see indexing status, and delete your own documents.
 - **PDF understanding:** Extract selectable text, split it into overlapping chunks, and retain page metadata.
 - **Semantic search:** Embed brochure passages with `all-MiniLM-L6-v2` and rank them by cosine similarity to a question.
 - **Grounded answers:** Use OpenAI generation when configured; otherwise return relevant brochure passages without inventing an answer.
@@ -54,7 +55,7 @@ See [the architecture notes](docs/ARCHITECTURE.md) for the system flow.
 | Embeddings and retrieval | Sentence Transformers, NumPy, cosine similarity |
 | Optional answer generation | OpenAI API (default model: `gpt-4o-mini`) |
 | Authentication | bcrypt password hashing, JWT bearer tokens |
-| Hosting configuration | Render Blueprint + Vercel |
+| Hosting | Railway frontend, FastAPI backend and PostgreSQL |
 
 ## Run locally on Windows
 
